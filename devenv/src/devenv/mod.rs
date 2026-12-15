@@ -2661,6 +2661,9 @@ impl Devenv {
             .run_in_shell(test_script, &[], Some("Running tests"))
             .await;
 
+        // Startup misses a crash after launch, and stopping would hide it, so check here.
+        let processes_failed = has_processes && self.started_processes_failed().await;
+
         // ── Phase 6: Stopping processes ─────────────────────────────
         if has_processes {
             self.down().await?;
@@ -2672,9 +2675,25 @@ impl Devenv {
         if !result.status.success() {
             message(ActivityLevel::Error, "Tests failed :(");
             bail!("Tests failed");
-        } else {
-            message(ActivityLevel::Info, "Tests passed :)");
-            Ok(())
+        }
+        if processes_failed {
+            message(ActivityLevel::Error, "Processes failed during tests :(");
+            bail!("Processes failed during tests");
+        }
+        message(ActivityLevel::Info, "Tests passed :)");
+        Ok(())
+    }
+
+    /// External process managers can't be asked, so they report no failures.
+    async fn started_processes_failed(&self) -> bool {
+        match self.native_api_server.get() {
+            Some(server) => server
+                .manager()
+                .tasks()
+                .get_completion_status()
+                .await
+                .has_failures(),
+            None => false,
         }
     }
 

@@ -38,6 +38,7 @@
 - Locked inputs with complete source metadata now reuse sources from the Nix store or configured binary caches without contacting their original remote, so `devenv shell` works when that remote is unavailable ([#3244](https://github.com/cachix/devenv/pull/3244)).
 - Fixed cold remote YAML imports failing to load fetched sources, and allowed root input follows to reference inputs declared by imported YAML.
 - Fixed remote YAML discovery resolving relative local inputs from the filesystem root instead of the project directory.
+- `devenv test` now fails when a process crashes while the tests run, instead of reporting that the tests passed ([#3168](https://github.com/cachix/devenv/issues/3168)).
 - `devenv inputs add` preserves surrounding YAML comments, formatting, and key order, and no longer copies imported or local inputs into `devenv.yaml` ([#3268](https://github.com/cachix/devenv/issues/3268)).
 - Fixed `languages.rust.lld.enable`, `mold.enable` and `wild.enable` breaking builds for other targets such as `wasm32-unknown-unknown` (for example with Dioxus). They also no longer cause cargo to ignore `[build] rustflags` from the project's `.cargo/config.toml`. The selected linker now applies only to the host target and takes priority over a `[target.<host>] linker` set in `.cargo/config.toml`. `wild.enable` no longer requires the nightly channel on aarch64 Linux.
 - Fixed machine metadata failing to load when encryption key or extra file target paths contain dots, such as `/tmp/luks.key` ([#3277](https://github.com/cachix/devenv/issues/3277)).
